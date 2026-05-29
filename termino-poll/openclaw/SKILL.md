@@ -23,7 +23,7 @@ termino, ask which tool they want before reaching for this skill.
 
 Required:
 1. **Title** (Abstimmungstitel)
-2. **Location** (Ort) — free text, e.g. "Online via Teams", "FH Hagenberg, Raum X"
+2. **Location** (Ort) — free text, e.g. "Online via Teams", "Office, Room 3.05"
 3. **Inviter name** (Wer lädt ein)
 4. **Email** (admin link goes here — only the inviter sees it)
 5. **Slots** — a list of dates with 1 h (or arbitrary) time-string slots per date
@@ -67,9 +67,10 @@ is publicly visible at its share URL and triggers an email to the inviter.
   `networkidle`. The script polls the DOM count after each click instead.
 - **Row keys are unstable**: when a row gets refreshed by AJAX, its
   bracketed key in the input name changes from `new:N` to an epoch-second
-  timestamp. Always read the current keys from
-  `select[name$='[chdate][year]']` *just before* filling, then use those
-  keys for the date selects and time inputs in the same row.
+  timestamp. Multi-month date jumps can also race with the AJAX redraw and
+  leave row 0's `sugg:0` unfilled. The script side-steps this by addressing
+  rows via DOM position (`table#poll-choice-table tbody tr:nth-child(N)`)
+  rather than by bracket-key in the input name.
 - **Overshoot**: the row-add sometimes adds an extra blank row on the
   final click; the script trims it by clicking
   `input[value='Diesen Tag entfernen']` on the last row.
@@ -87,22 +88,22 @@ is publicly visible at its share URL and triggers an email to the inviter.
 
 ```json
 {
-  "title":       "ForestSense — First Get-Together",
-  "location":    "Online via Teams",
-  "inviter":     "David Schedl",
-  "email":       "david.schedl@example.org",
-  "description": "Dear all, ...",
+  "title":       "Pirate Crew — Treasure-Map Workshop",
+  "location":    "Captain's Quarters (Online via Discord)",
+  "inviter":     "Captain Blackbeard",
+  "email":       "captain@example.org",
+  "description": "Ahoy mateys! Bring yer quills and at least one rumor of buried gold.",
   "yesnomaybe":   true,
   "allowcomment": true,
   "require_email": false,
   "screenshot_dir": "/tmp",
   "days": [
-    {"day": 11, "month": 6, "year": 2026,
-     "slots": ["12:00 - 13:00", "13:00 - 14:00"]},
-    {"day": 25, "month": 6, "year": 2026,
-     "slots": ["09:00 - 10:00", "10:00 - 11:00", "11:00 - 12:00",
-               "12:00 - 13:00", "13:00 - 14:00", "14:00 - 15:00",
-               "15:00 - 16:00"]}
+    {"day": 4,  "month": 7, "year": 2026,
+     "slots": ["18:00 - 19:00", "19:00 - 20:00"]},
+    {"day": 11, "month": 7, "year": 2026,
+     "slots": ["18:00 - 19:00", "19:00 - 20:00", "20:00 - 21:00"]},
+    {"day": 18, "month": 7, "year": 2026,
+     "slots": ["18:00 - 19:00", "19:00 - 20:00"]}
   ]
 }
 ```

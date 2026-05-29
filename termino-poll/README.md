@@ -11,9 +11,11 @@ user verify a screenshot, and only then submits the poll.
 
 ## Demo
 
-| Filled form (dry-run) | Result page (after submit) |
-|---|---|
-| ![filled](./screenshots/filled-form.png) | ![result](./screenshots/result-page.png) |
+The screenshot below is the dry-run output for the [Pirate Crew example
+config](#using-the-script-directly-without-an-agent) further down — three
+dates, 2–3 slots each, default options.
+
+![filled form, dry-run](./screenshots/filled-form.png)
 
 ## Triggers
 
@@ -28,12 +30,12 @@ The skill auto-triggers when the user asks for things like
 
 | Field | Example |
 |---|---|
-| Title | `Project Kickoff` |
-| Location | `Online via Teams` / `Office Vienna, Room 3.05` |
-| Inviter name | `David Schedl` |
-| Inviter email | `david@example.org` (admin link recipient — *not* shown to participants) |
-| Description | invitation text |
-| Slots | dict of `{date → [time-string, …]}` (slot strings are free-form, rendered as-is) |
+| Title | `Pirate Crew — Treasure-Map Workshop` |
+| Location | `Captain's Quarters (Online via Discord)` |
+| Inviter name | `Captain Blackbeard` |
+| Inviter email | `captain@example.org` (admin link recipient — *not* shown to participants) |
+| Description | invitation text, rendered as-is in the poll |
+| Slots | dict of `{date → [time-string, …]}` (slot strings are free-form) |
 | Options | `yesnomaybe` (default on), `allowcomment` (on), `require_email` (off) |
 
 ## Workflow (built into the skill)
@@ -85,21 +87,21 @@ Build a JSON config:
 
 ```json
 {
-  "title":       "ForestSense — First Get-Together",
-  "location":    "Online via Teams",
-  "inviter":     "David Schedl",
-  "email":       "david@example.org",
-  "description": "Dear all, ...",
+  "title":       "Pirate Crew — Treasure-Map Workshop",
+  "location":    "Captain's Quarters (Online via Discord)",
+  "inviter":     "Captain Blackbeard",
+  "email":       "captain@example.org",
+  "description": "Ahoy mateys! Gatherin' the crew for a treasure-map drawin' workshop. Bring yer finest quill, a scrap of parchment, and at least one rumor of buried gold. Vote for a slot that suits ye and we'll plot our X marks the spot together. — Cap'n Blackbeard",
   "yesnomaybe":   true,
   "allowcomment": true,
   "require_email": false,
   "days": [
-    {"day": 11, "month": 6, "year": 2026,
-     "slots": ["12:00 - 13:00", "13:00 - 14:00"]},
-    {"day": 25, "month": 6, "year": 2026,
-     "slots": ["09:00 - 10:00", "10:00 - 11:00", "11:00 - 12:00",
-               "12:00 - 13:00", "13:00 - 14:00", "14:00 - 15:00",
-               "15:00 - 16:00"]}
+    {"day": 4,  "month": 7, "year": 2026,
+     "slots": ["18:00 - 19:00", "19:00 - 20:00"]},
+    {"day": 11, "month": 7, "year": 2026,
+     "slots": ["18:00 - 19:00", "19:00 - 20:00", "20:00 - 21:00"]},
+    {"day": 18, "month": 7, "year": 2026,
+     "slots": ["18:00 - 19:00", "19:00 - 20:00"]}
   ]
 }
 ```
@@ -125,10 +127,12 @@ workarounds that you would otherwise have to rediscover:
 - **AJAX vs `networkidle`** — adding rows/columns triggers Drupal AJAX that
   doesn't always flip the page into a network-idle state. The script polls
   the DOM count after each click instead of relying on `wait_for_load_state`.
-- **Row keys change** — once a row gets touched by AJAX, its bracket key in
-  the form input name flips from `new:N` to an epoch-second timestamp. The
-  script re-reads the keys from `select[name$='[chdate][year]']` right
-  before filling.
+- **Row keys are unstable** — once a row gets touched by AJAX, its bracket
+  key in the form input name flips from `new:N` to an epoch-second
+  timestamp; multi-month date jumps additionally race with the AJAX redraw.
+  The script addresses each row via DOM position
+  (`table#poll-choice-table tbody tr:nth-child(N)`) rather than by
+  bracket-key in the input name.
 - **Overshoot** — the row-add sometimes adds one extra blank row on the
   last click. The script trims it via `input[value='Diesen Tag entfernen']`.
 - **Hidden "Vielleicht" checkbox** — it lives inside the collapsed

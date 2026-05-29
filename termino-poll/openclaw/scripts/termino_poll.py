@@ -141,22 +141,20 @@ async def run(cfg: dict, *, submit: bool, screenshot_dir: Path) -> dict:
         await trim_to(page, target_rows)
 
         # --- fill dates + times ---
-        keys = await row_keys(page)
-        if len(keys) < target_rows:
-            raise RuntimeError(
-                f"row_keys count {len(keys)} < target {target_rows}; AJAX may not have settled"
-            )
+        # Target rows by DOM position (nth-child) rather than by name, because
+        # the bracket key in the input name has occasional races with Drupal
+        # AJAX that leave row 0's sugg:0 unfilled when changing dates that
+        # span multiple months.
         for r, day in enumerate(days):
-            key = keys[r]
             d, m, y = int(day["day"]), int(day["month"]), int(day["year"])
-            base = f"field_mme_makemeeting[und][0][choices][{key}]"
-            await page.select_option(f"select[name='{base}[chdate][day]']", value=str(d))
-            await page.select_option(f"select[name='{base}[chdate][month]']", value=str(m))
-            await page.select_option(f"select[name='{base}[chdate][year]']", value=str(y))
+            row = page.locator("table#poll-choice-table tbody tr").nth(r)
+            await row.locator("select[name$='[chdate][day]']").select_option(value=str(d))
+            await row.locator("select[name$='[chdate][month]']").select_option(value=str(m))
+            await row.locator("select[name$='[chdate][year]']").select_option(value=str(y))
             for c, slot in enumerate(day["slots"]):
-                await page.fill(
-                    f"input[name='{base}[chsuggestions][sugg:{c}]']", slot
-                )
+                await row.locator(
+                    f"input[name$='[chsuggestions][sugg:{c}]']"
+                ).fill(slot)
 
         # --- options ---
         # "Vielleicht" lives inside the collapsed "Weitere Optionen" section.
