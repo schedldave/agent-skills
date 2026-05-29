@@ -3,13 +3,13 @@
 Reusable [agent skills](https://docs.claude.com/en/docs/build-with-claude/agent-skills) — packaged workflows that extend AI coding agents with domain-specific knowledge, scripts, and references.
 
 Each skill lives in its own top-level folder and ships per-platform variants
-underneath (currently `openclaw/`; `claude-code/` and `codex/` may follow).
+underneath (`openclaw/`, `claude-code/`; `codex/` may follow).
 
 ## Skills
 
 | Skill | What it does | Platforms |
 |---|---|---|
-| [termino-poll](./termino-poll/) | Create a meeting poll on [termino.gv.at](https://www.termino.gv.at/meet/) via Playwright. Doodle-style scheduling, no login required for polls. | `openclaw` |
+| [termino-poll](./termino-poll/) | Create a meeting poll on [termino.gv.at](https://www.termino.gv.at/meet/). Doodle-style scheduling, no login required for polls. | `openclaw`, `claude-code` |
 
 ## Repository layout
 
@@ -38,6 +38,10 @@ git clone https://github.com/schedldave/agent-skills.git ~/src/agent-skills
 ln -s ~/src/agent-skills/<skill>/openclaw \
       ~/.npm-global/lib/node_modules/openclaw/skills/<skill>
 ```
+
+For Claude Code / Cowork, copy the `<skill>/claude-code/` folder into
+`~/.claude/skills/<skill>/` (Claude Code) or zip it as `<skill>.skill` and
+install through the Cowork UI.
 
 Restart the agent host (or rescan skills) and the skill should be invocable.
 
