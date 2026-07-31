@@ -33,6 +33,8 @@ Optional defaults (apply unless user opts out):
 - `yesnomaybe=true` — show the "Vielleicht" option
 - `allowcomment=true` — allow comments
 - `require_email=false` — don't force voters to enter email
+- `notify_on_answers=true` — termino pre-checks this and mails the inviter on
+  *every* answer; suggest `false` when the poll goes to a large group
 - Datenschutz is mandatory and gets checked automatically
 
 If the user just gives "1 h slots between 12 and 15", expand to
@@ -47,7 +49,7 @@ is publicly visible at its share URL and triggers an email to the inviter.
 1. Build a config JSON (see schema in `scripts/termino_poll.py` docstring).
 2. Dry-run:
    ```bash
-   python3 ~/.npm-global/lib/node_modules/openclaw/skills/termino-poll/scripts/termino_poll.py /tmp/termino_cfg.json
+   python3 {baseDir}/scripts/termino_poll.py /tmp/termino_cfg.json
    ```
    This fills the form, screenshots to `/tmp/termino_filled.png`, and exits
    without submitting. Show the screenshot to the user via `MEDIA:` so they
@@ -96,6 +98,7 @@ is publicly visible at its share URL and triggers an email to the inviter.
   "yesnomaybe":   true,
   "allowcomment": true,
   "require_email": false,
+  "notify_on_answers": true,
   "screenshot_dir": "/tmp",
   "days": [
     {"day": 4,  "month": 7, "year": 2026,
