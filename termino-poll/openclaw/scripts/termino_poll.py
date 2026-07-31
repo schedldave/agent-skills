@@ -19,6 +19,9 @@ Config JSON schema (all strings unless noted):
         "yesnomaybe":   true,                # optional, default true
         "allowcomment": true,                # optional, default true
         "require_email": false,              # optional, default false
+        "notify_on_answers": true,           # optional, default true (site
+                                             #   pre-checks it) — false stops
+                                             #   one mail per answer
         "screenshot_dir": "/tmp"             # optional, default /tmp
     }
 
@@ -168,6 +171,9 @@ async def run(cfg: dict, *, submit: bool, screenshot_dir: Path) -> dict:
             ("#edit-field-mme-makemeeting-und-0-yesnomaybe", cfg.get("yesnomaybe", True)),
             ("#edit-field-allowcomment-und",                 cfg.get("allowcomment", True)),
             ("#edit-field-require-email-und",                cfg.get("require_email", False)),
+            # Termino pre-checks this one; it mails the inviter on every single
+            # answer. Set false for large groups.
+            ("#edit-field-notify-on-answers-und",            cfg.get("notify_on_answers", True)),
             ("#edit-field-datenschutz-und",                  True),   # mandatory
         ]
         for sel, want in opts:

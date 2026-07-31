@@ -66,13 +66,21 @@ reachable at its share URL and triggers an email to the inviter.
 # clone the repo
 git clone https://github.com/schedldave/agent-skills.git ~/src/agent-skills
 
-# symlink into openclaw's skills dir
-ln -s ~/src/agent-skills/termino-poll/openclaw \
-      ~/.npm-global/lib/node_modules/openclaw/skills/termino-poll
+# copy into openclaw's workspace skills dir
+cp -r ~/src/agent-skills/termino-poll/openclaw \
+      ~/.openclaw/workspace/skills/termino-poll
 ```
 
 Then restart your OpenClaw host (or run the skill rescan). The skill will
-appear as `openclaw-skills:termino-poll`.
+appear as `openclaw-skills:termino-poll`; verify with
+`openclaw skills list | grep termino`.
+
+> **Do not install into `~/.npm-global/lib/node_modules/openclaw/skills/`, and
+> do not symlink.** That directory belongs to the npm package — the update to
+> `2026.7.1-2` deleted a skill installed there. Symlinking into the workspace
+> does not work either: OpenClaw's skill discovery does not follow symlinked
+> skill directories, and the skill disappears from `openclaw skills list`
+> without an error. Copy, and re-copy after pulling.
 
 ### Runtime dependency
 
